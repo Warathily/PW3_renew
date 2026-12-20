@@ -1,0 +1,196 @@
+=== 1. SYSTEM & CLOCK ===
+Linux kindle 3.0.35-lab126 #8 PREEMPT Tue Aug 1 12:49:59 UTC 2023 armv7l GNU/Linux
+Kindle 5.16.2.1.1 (~~otaVersion~~)
+Thu May  4 10:14:27 UTC 2023
+             total       used       free     shared    buffers     cached
+Mem:           502        472         30          0        147         70
+-/+ buffers/cache:        254        248
+Swap:            0          0          0
+Filesystem                Size      Used Available Use% Mounted on
+/dev/root               437.4M    383.4M     32.0M  92% /
+/dev/mmcblk0p3           60.0M     26.6M     30.2M  47% /var/local
+fsp                       3.0G      1.0G      2.0G  34% /mnt/us
+=== 2. UPSTART JOBS ===
+x             : x start/running, process 2500
+lab126_gui    : lab126_gui start/running
+framework     : framework start/running, process 6667
+pillow        : pillow start/running, process 12487
+powerd        : powerd start/running, process 2057
+lipcd         : lipcd start/running, process 2027
+appmgrd       : appmgrd start/running, process 2065
+volumd        : volumd start/running, process 2049
+stored        : stored stop/waiting
+webreader     : webreader stop/waiting
+kfxreader     : kfxreader stop/waiting
+kfxview       : kfxview stop/waiting
+todo          : todo stop/waiting
+tmd           : tmd stop/waiting
+rcm           : rcm stop/waiting
+archive       : archive stop/waiting
+scanner       : scanner stop/waiting
+otav3         : otav3 stop/waiting
+otaupd        : otaupd stop/waiting
+=== 3. PROCESSES & MEMORY ===
+--- PID 2529 ---
+Name:	Xorg
+State:	S (sleeping)
+Pid:	2529
+VmSize:	   15932 kB
+VmHWM:	   12672 kB
+VmRSS:	    9496 kB
+lrwx------    1 root     root            64 May  4 10:14 14 -> /dev/input/event1
+lrwx------    1 root     root            64 May  4 10:14 8 -> /dev/fb0
+--- PID 2866 ---
+Name:	awesome
+State:	T (stopped)
+Pid:	2866
+VmSize:	   34732 kB
+VmHWM:	    9384 kB
+VmRSS:	    8320 kB
+lrwx------    1 root     root            64 May  4 10:14 19 -> /dev/fb0
+--- PID 12493 ---
+Name:	pillowd
+State:	S (sleeping)
+Pid:	12493
+VmSize:	   65616 kB
+VmHWM:	   10060 kB
+VmRSS:	    9536 kB
+--- PID 7158 ---
+Name:	cvm
+State:	S (sleeping)
+Pid:	7158
+VmSize:	  307568 kB
+VmHWM:	  136048 kB
+VmRSS:	  128384 kB
+--- PID 2049 ---
+Name:	volumd
+State:	T (stopped)
+Pid:	2049
+VmSize:	   16424 kB
+VmHWM:	    3132 kB
+VmRSS:	    2972 kB
+--- PID 13809 ---
+Name:	reader.lua
+State:	S (sleeping)
+Pid:	13809
+VmSize:	   10204 kB
+VmHWM:	    2820 kB
+VmRSS:	    2820 kB
+--- PID 13808 ---
+Name:	reader.lua
+State:	S (sleeping)
+Pid:	13808
+VmSize:	   18404 kB
+VmHWM:	    2912 kB
+VmRSS:	    2912 kB
+--- PID 13803 ---
+Name:	reader.lua
+State:	S (sleeping)
+Pid:	13803
+VmSize:	   66740 kB
+VmHWM:	   32160 kB
+VmRSS:	   27460 kB
+lrwx------    1 root     root            64 May  4 10:14 3 -> /dev/fb0
+lr-x------    1 root     root            64 May  4 10:14 9 -> /dev/input/event1
+--- PID 13809 ---
+Name:	reader.lua
+State:	S (sleeping)
+Pid:	13809
+VmSize:	   10204 kB
+VmHWM:	    2820 kB
+VmRSS:	    2820 kB
+--- PID 13808 ---
+Name:	reader.lua
+State:	S (sleeping)
+Pid:	13808
+VmSize:	   18404 kB
+VmHWM:	    2912 kB
+VmRSS:	    2912 kB
+--- PID 13803 ---
+Name:	reader.lua
+State:	S (sleeping)
+Pid:	13803
+VmSize:	   66740 kB
+VmHWM:	   32160 kB
+VmRSS:	   27460 kB
+lrwx------    1 root     root            64 May  4 10:14 3 -> /dev/fb0
+lr-x------    1 root     root            64 May  4 10:14 9 -> /dev/input/event1
+--- PID 15965 ---
+Name:	dropbear
+State:	S (sleeping)
+Pid:	15965
+VmSize:	    2600 kB
+VmHWM:	     968 kB
+VmRSS:	     968 kB
+--- PID 15947 ---
+Name:	dropbear
+State:	S (sleeping)
+Pid:	15947
+VmSize:	    2280 kB
+VmHWM:	     500 kB
+VmRSS:	     460 kB
+=== 4. DISPLAY, INPUT & FRONTLIGHT ===
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="max77696-onkey"
+P: Phys=max77696-onkey/input0
+S: Sysfs=/devices/platform/imx-i2c.0/i2c-0/0-003c/max77696-onkey.0/input/input0
+U: Uniq=
+H: Handlers=kbd event0 
+B: PROP=0
+B: EV=3
+B: KEY=100000 0 0 0
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="cyttsp4_mt"
+P: Phys=cyttsp4_mt.main_ttsp_core
+S: Sysfs=/devices/platform/imx-i2c.1/i2c-1/1-0024/main_ttsp_core.cyttsp4_i2c_adapter/cyttsp4_mt.main_ttsp_core/input/input1
+U: Uniq=
+H: Handlers=event1 
+B: PROP=0
+B: EV=f
+B: KEY=6420 0 0 0 0 0 0 0 0 0 0
+B: REL=0
+B: ABS=2608000 0
+
+crw-rw----    1 root     video      29,   0 May  3 21:24 /dev/fb0
+
+/dev/input:
+total 0
+drwxr-xr-x    2 root     root            80 May  3 21:24 by-path
+crw-r-----    1 root     root       13,  64 May  3 21:24 event0
+crw-r-----    1 root     root       13,  65 May  3 21:24 event1
+crw-r-----    1 root     root       10, 223 May  3 21:24 uinput
+brightness=49
+battery=92
+charging=1
+hall=1
+flIntensity=7
+preventScreenSaver=1
+powerd_state=active
+=== 5. RUNTIME & TLS ===
+curl 7.86.0 (arm-none-linux-gnu) libcurl/7.86.0 OpenSSL/1.0.2q zlib/1.2.13 c-ares/1.14.0
+Release-Date: 2022-10-26
+Protocols: gopher gophers http https imap imaps mqtt pop3 pop3s rtsp smtp smtps 
+Features: alt-svc AsynchDNS HSTS HTTPS-proxy libz SSL threadsafe UnixSockets
+WARNING: can't open config file: /usr/ssl/openssl.cnf
+OpenSSL 1.0.2q  20 Nov 2018
+built on: reproducible build, date unspecified
+platform: linux-armv4
+options:  bn(64,32) rc4(ptr,char) des(idx,cisc,16,long) blowfish(ptr) 
+compiler: arm-zeusdistro-linux-gnueabi-gcc  -march=armv7-a -mthumb-interwork -mfloat-abi=softfp -mfpu=neon -mtune=cortex-a9 --sysroot=/home/builder/yocto/source/build/tmp/sysroots/wario -I. -I.. -I../include  -fPIC -DOPENSSL_PIC -DOPENSSL_THREADS -D_REENTRANT -DDSO_DLFCN -DHAVE_DLFCN_H -DOPENSSL_NO_SRP -DOPENSSL_NO_SCTP -DOPENSSL_NO_DTLS1 -DOPENSSL_NO_SRTP -DOPENSSL_NO_CAST -DOPENSSL_NO_HEARTBEATS -DOPENSSL_NO_JPAKE -DOPENSSL_NO_GOST -DOPENSSL_NO_KRB5 -DOPENSSL_NO_GMP -march=armv7-a -Wa,--noexecstack -O3 -Wall -DOPENSSL_BN_ASM_MONT -DOPENSSL_BN_ASM_GF2m -DSHA1_ASM -DSHA256_ASM -DSHA512_ASM -DAES_ASM -DBSAES_ASM -DGHASH_ASM
+OPENSSLDIR: "/usr/ssl"
+-rw-r--r--    2 root     root        228858 Aug  1  2023 /etc/ssl/certs/ca-certificates-prod.crt
+lrwxrwxrwx    2 root     root            39 Aug  1  2023 /etc/ssl/certs/ca-certificates.crt -> /etc/ssl/certs/ca-certificates-prod.crt
+-rwxrwxrwx    1 root     root      16412332 Jul 31  2026 /mnt/us/koreader/fonts/noto/NotoSansCJKsc-Regular.otf
+-rwxr-xr-x    1 1100     5000      10538124 Aug  1  2023 /usr/java/lib/fonts/STHeitiMedium.ttf
+-rwxr-xr-x    1 1100     5000      13012760 Aug  1  2023 /usr/java/lib/fonts/STSongMedium.ttf
+
+/var/local/font/mnt/zh-Hans_font/fonts/:
+total 62459
+-rw-r--r--    1 bluetoot 5000      16660032 Oct 24  2018 STKaiBold.ttf
+-rw-r--r--    1 bluetoot 5000      15465280 Oct 24  2018 STKaiMedium.ttf
+-rw-r--r--    1 bluetoot 5000      16275200 Oct 24  2018 STYuanBold.ttf
+-rw-r--r--    1 bluetoot 5000      15556216 Oct 24  2018 STYuanMedium.ttf
+LuaJIT 2.1.1783773675 -- Copyright (C) 2005-2026 Mike Pall. https://luajit.org/
+ls: /var/local/
+: No such file or directory

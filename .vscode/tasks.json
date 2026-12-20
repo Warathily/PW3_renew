@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "启动 PW3 OS 实时模拟器 (http://127.0.0.1:3030)",
+      "type": "shell",
+      "command": "python",
+      "args": ["${workspaceFolder}/work/simulator/sim_server.py", "3030"],
+      "isBackground": true,
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "部署客户端到 Kindle PW3 真机",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/work/client/deploy_pw3.ps1"],
+      "presentation": {
+        "reveal": "always"
+      }
+    }
+  ]
+}

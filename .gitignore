@@ -1,0 +1,32 @@
+# Original Kindle PW3 backups, extracted firmware, and large packages (NEVER commit)
+PW3_emmc_*/
+PW3_USB_*/
+backup_documents/
+backup_fonts/
+extracted/
+packages/
+PW3_known_hosts
+
+# Private TLS keys, certificates, and device snapshots (NEVER commit)
+work/server/private/
+work/teardown_snapshot/
+*.key
+*.pem
+*.p12
+*.crt
+*.csr
+*.srl
+
+# Runtime caches, logs, and dependencies
+work/server/node_modules/
+work/server/data/
+work/server/*.zip
+work/client/pw3reader/data/*
+!work/client/pw3reader/data/gbk_u16.bin
+work/client/pw3reader/fonts/
+*.log
+*.tmp
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

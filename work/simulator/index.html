@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PW3 OS 实时模拟器 (VS Code 预览与交互测试)</title>
+<style>
+  :root { --bg: #1e1e1e; --panel: #252526; --border: #3c3c3c; --text: #e0e0e0; --muted: #9a9a9a; --accent: #4ec9b0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", "Microsoft YaHei", sans-serif; display: flex; min-height: 100vh; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .kindle-bezel {
+    background: #f5f4ef; padding: 26px 26px 46px 26px; border-radius: 26px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 0 0 2px #dcdad0;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .screen-wrap { position: relative; width: 460px; height: 621.3px; background: #fff; border: 2px solid #222; overflow: hidden; user-select: none; cursor: pointer; }
+  .screen-wrap img { width: 100%; height: 100%; display: block; image-rendering: crisp-edges; }
+  .screen-wrap.flash { filter: invert(1); }
+  #hitbox-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .brand { margin-top: 16px; color: #888; font-size: 18px; letter-spacing: 2px; font-weight: 600; }
+  .sidebar { width: 300px; background: var(--panel); border-left: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  h2 { margin: 0; font-size: 16px; color: #fff; }
+  .card { background: #2d2d30; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .card h3 { margin: 0 0 8px 0; font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button {
+    background: #3a3d41; color: #fff; border: 1px solid #555; border-radius: 6px;
+    padding: 8px 10px; font-size: 13px; cursor: pointer; transition: background 0.12s;
+  }
+  button:hover { background: #4b4f54; }
+  button.active { background: #0e639c; border-color: #1177bb; }
+  .kv { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 1px solid #383838; }
+  .kv span:first-child { color: var(--muted); }
+  .err { background: #5a1d1d; color: #f48771; padding: 8px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; display: none; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="kindle-bezel">
+      <div class="screen-wrap" id="screen">
+        <img id="frame" src="/frame.png" alt="PW3 Screen" draggable="false" />
+        <canvas id="hitbox-canvas" width="1072" height="1448"></canvas>
+      </div>
+      <div class="brand">kindle pw3 · sim</div>
+    </div>
+  </div>
+  <div class="sidebar">
+    <h2>PW3 OS 实时模拟器</h2>
+    <div id="err" class="err"></div>
+    <div class="card">
+      <h3>硬件与场景模拟</h3>
+      <div class="btn-grid">
+        <button id="btn-power">电源键 (休眠/唤醒)</button>
+        <button id="btn-net">切换 联网/离线</button>
+        <button id="btn-conflict">模拟 409 冲突</button>
+        <button id="btn-reload">手动热重载 Lua</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>UI / UX 调试工具</h3>
+      <div class="btn-grid">
+        <button id="btn-hitbox" class="active">显示触控热区</button>
+        <button id="btn-eink">E-Ink 闪烁模拟</button>
+      </div>
+      <p class="hint" style="margin:8px 0 0 0;">
+        直接用鼠标在左侧 Kindle 屏幕上<b>点击</b>或<b>左右/向下滑动</b>测试交互。保存 <code>src/*.lua</code> 后 1 秒自动热重载。
+      </p>
+    </div>
+    <div class="card">
+      <h3>实时状态</h3>
+      <div class="kv"><span>当前视图</span><span id="st-view">-</span></div>
+      <div class="kv"><span>前光亮度</span><span id="st-light">-</span></div>
+      <div class="kv"><span>网络状态</span><span id="st-net">-</span></div>
+      <div class="kv"><span>可点热区数</span><span id="st-hits">-</span></div>
+      <div class="kv"><span>上次点击</span><span id="st-last">-</span></div>
+    </div>
+  </div>
+<script>
+const screenEl = document.getElementById('screen');
+const frameEl = document.getElementById('frame');
+const canvas = document.getElementById('hitbox-canvas');
+const ctx = canvas.getContext('2d');
+let showHitbox = true;
+let einkFlash = false;
+let lastMtime = 0;
+
+function drawHitboxes(hits) {
+  ctx.clearRect(0, 0, 1072, 1448);
+  if (!showHitbox || !hits) return;
+  hits.forEach((h, i) => {
+    ctx.strokeStyle = 'rgba(0, 140, 255, 0.85)';
+    ctx.fillStyle = 'rgba(0, 140, 255, 0.10)';
+    ctx.lineWidth = 3;
+    ctx.fillRect(h.x, h.y, h.w, h.h);
+    ctx.strokeRect(h.x, h.y, h.w, h.h);
+    ctx.fillStyle = 'rgba(0, 90, 200, 0.9)';
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText(h.id + (h.v ? ':' + h.v : ''), h.x + 6, h.y + 24);
+  });
+}
+
+function updateUI(meta, lastAct) {
+  const errEl = document.getElementById('err');
+  if (meta.error) { errEl.style.display = 'block'; errEl.textContent = meta.error; }
+  else { errEl.style.display = 'none'; }
+  document.getElementById('st-view').textContent = meta.view + (meta.panel ? ' (控制中心)' : '') + (meta.menu ? ' (阅读菜单)' : '');
+  document.getElementById('st-light').textContent = meta.light + ' / 24';
+  document.getElementById('st-net').textContent = meta.online ? 'Wi-Fi 已连接' : '离线';
+  document.getElementById('st-hits').textContent = (meta.hits || []).length;
+  if (lastAct) document.getElementById('st-last').textContent = lastAct;
+  // Simulate frontlight subtly via brightness filter
+  const br = 0.82 + (meta.light / 24) * 0.22;
+  frameEl.style.filter = `brightness(${br.toFixed(2)})`;
+  drawHitboxes(meta.hits);
+}
+
+async function refresh(doFlash = false) {
+  if (doFlash && einkFlash) {
+    screenEl.classList.add('flash');
+    setTimeout(() => screenEl.classList.remove('flash'), 110);
+  }
+  frameEl.src = '/frame.png?t=' + Date.now();
+  const meta = await (await fetch('/meta')).json();
+  lastMtime = meta.mtime || 0;
+  updateUI(meta);
+}
+
+let downPt = null;
+screenEl.addEventListener('pointerdown', e => {
+  const r = screenEl.getBoundingClientRect();
+  downPt = { x: (e.clientX - r.left) * 1072 / r.width, y: (e.clientY - r.top) * 1448 / r.height };
+});
+screenEl.addEventListener('pointerup', async e => {
+  if (!downPt) return;
+  const r = screenEl.getBoundingClientRect();
+  const x = Math.round((e.clientX - r.left) * 1072 / r.width);
+  const y = Math.round((e.clientY - r.top) * 1448 / r.height);
+  const dx = x - downPt.x, dy = y - downPt.y;
+  const fromTop = downPt.y < 140;
+  downPt = null;
+  if (Math.abs(dx) > 100 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    const res = await (await fetch('/swipe', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ dir: dx < 0 ? 'left' : 'right' }) })).json();
+    frameEl.src = '/frame.png?t=' + Date.now();
+    updateUI(res.meta, 'swipe:' + (dx < 0 ? 'left' : 'right'));
+  } else if (Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+    const dir = dy > 0 ? 'down' : 'up';
+    const res = await (await fetch('/swipe', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ dir, delta: Math.abs(dy), from_top: fromTop }) })).json();
+    frameEl.src = '/frame.png?t=' + Date.now();
+    updateUI(res.meta, 'swipe:' + dir + ' ' + Math.round(Math.abs(dy)) + 'px');
+  } else {
+    const res = await (await fetch('/tap', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ x, y }) })).json();
+    if (einkFlash) { screenEl.classList.add('flash'); setTimeout(() => screenEl.classList.remove('flash'), 90); }
+    frameEl.src = '/frame.png?t=' + Date.now();
+    updateUI(res.meta, `${res.action} (${x},${y})`);
+  }
+});
+
+screenEl.addEventListener('wheel', async e => {
+  e.preventDefault();
+  const dir = e.deltaY > 0 ? 'up' : 'down';
+  const res = await (await fetch('/swipe', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ dir, delta: Math.min(360, Math.max(120, Math.abs(e.deltaY) * 2)), from_top: false }) })).json();
+  frameEl.src = '/frame.png?t=' + Date.now();
+  updateUI(res.meta, 'wheel:' + dir);
+}, { passive: false });
+
+document.getElementById('btn-power').onclick = async () => {
+  const res = await (await fetch('/hw', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action: 'power' }) })).json();
+  frameEl.src = '/frame.png?t=' + Date.now(); updateUI(res.meta, 'hw:power');
+};
+document.getElementById('btn-net').onclick = async () => {
+  const res = await (await fetch('/hw', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action: 'toggle_net' }) })).json();
+  frameEl.src = '/frame.png?t=' + Date.now(); updateUI(res.meta, 'hw:net');
+};
+document.getElementById('btn-conflict').onclick = async () => {
+  const res = await (await fetch('/hw', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action: 'conflict' }) })).json();
+  frameEl.src = '/frame.png?t=' + Date.now(); updateUI(res.meta, 'hw:409');
+};
+document.getElementById('btn-reload').onclick = async () => {
+  const meta = await (await fetch('/reload', { method: 'POST' })).json();
+  frameEl.src = '/frame.png?t=' + Date.now(); updateUI(meta, 'reloaded');
+};
+document.getElementById('btn-hitbox').onclick = (e) => {
+  showHitbox = !showHitbox; e.target.classList.toggle('active', showHitbox); refresh();
+};
+document.getElementById('btn-eink').onclick = (e) => {
+  einkFlash = !einkFlash; e.target.classList.toggle('active', einkFlash);
+};
+
+// Auto hot-reload poll every 1.2s
+setInterval(async () => {
+  try {
+    const meta = await (await fetch('/meta')).json();
+    if (meta.mtime && meta.mtime !== lastMtime) {
+      lastMtime = meta.mtime;
+      frameEl.src = '/frame.png?t=' + Date.now();
+      updateUI(meta, 'auto-reloaded');
+    }
+  } catch {}
+}, 1200);
+
+refresh();
+</script>
+</body>
+</html>

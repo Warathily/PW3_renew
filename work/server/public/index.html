@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家书 · PW3</title><link rel="stylesheet" href="/style.css">
+<header><small>PW3　/　家庭阅读</small><h1>家书</h1><nav><a href="#send">投送</a><a href="#library">书库</a><a href="#devices">设备</a><button id="refresh">刷新</button></nav></header>
+<output role="status"></output>
+<main><section id="send"><h2>投送文章</h2>
+<form><div class="row"><input name="title" placeholder="标题（可自动提取）" maxlength="200"><input name="author" placeholder="作者" maxlength="200"></div>
+<select name="format" aria-label="来源"><option value="text">纯文本</option><option value="markdown">Markdown</option><option value="html">HTML 片段</option><option value="url">网页链接</option></select>
+<textarea name="body" rows="6" placeholder="粘贴正文" required></textarea>
+<input name="url" type="url" placeholder="https://" hidden>
+<label>附图（可选）<input type="file" accept="image/png,image/jpeg"></label>
+<fieldset><legend>分配给</legend><div id="targets"></div></fieldset>
+<button>存入书库</button></form></section>
+<section id="library"><h2>首页与书库</h2><small>置顶优先，同组按序号从小到大排列</small><div id="books"></div></section>
+<section id="devices"><h2>设备管理</h2><div id="people"></div></section></main>
+<script src="/app.js"></script></html>

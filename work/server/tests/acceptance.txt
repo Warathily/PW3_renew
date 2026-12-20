@@ -1,0 +1,67 @@
+TAP version 13
+# (node:28700) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: simulated HTTP: pinned destination, mixed DNS, redirect and image bounds
+ok 1 - simulated HTTP: pinned destination, mixed DNS, redirect and image bounds
+  ---
+  duration_ms: 388.2537
+  type: 'test'
+  ...
+# Subtest: PW3 mTLS
+    # Subtest: no certificate 401 / unknown and pending 403 / expired 401
+    ok 1 - no certificate 401 / unknown and pending 403 / expired 401
+      ---
+      duration_ms: 63.5775
+      type: 'test'
+      ...
+    # Subtest: P12 delivery, dedup, assignments, metadata and 16 gray levels
+    ok 2 - P12 delivery, dedup, assignments, metadata and 16 gray levels
+      ---
+      duration_ms: 489.0522
+      type: 'test'
+      ...
+    # Subtest: deny foreign text, image, progress and admin access
+    ok 3 - deny foreign text, image, progress and admin access
+      ---
+      duration_ms: 26.2865
+      type: 'test'
+      ...
+    # Subtest: progress 0 -> 1, persistent conflict, phone resolves -> 2
+    ok 4 - progress 0 -> 1, persistent conflict, phone resolves -> 2
+      ---
+      duration_ms: 53.9451
+      type: 'test'
+      ...
+    # Subtest: revoke closes reused socket immediately, reconnect 403, B unaffected
+    ok 5 - revoke closes reused socket immediately, reconnect 403, B unaffected
+      ---
+      duration_ms: 31.0789
+      type: 'test'
+      ...
+    # Subtest: plain text and SSRF rejection
+    ok 6 - plain text and SSRF rejection
+      ---
+      duration_ms: 1556.3427
+      type: 'test'
+      ...
+    # Subtest: 390px Chromium: deliver, assign, pin, fit viewport
+    ok 7 - 390px Chromium: deliver, assign, pin, fit viewport
+      ---
+      duration_ms: 2344.0718
+      type: 'test'
+      ...
+    1..7
+ok 2 - PW3 mTLS
+  ---
+  duration_ms: 10065.5454
+  type: 'test'
+  ...
+1..2
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10556.1765
