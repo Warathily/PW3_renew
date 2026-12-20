@@ -102,6 +102,13 @@ apply_deamazon() {
     fi
     rm -rf /var/local/adunits/* 2>/dev/null || true
 
+    # 5. Prevent Amazon OOBE login nag and land directly in native Library (图书馆)
+    if [ -f /var/local/decanter/ENABLE_KPP_OOBE ]; then
+        cp /var/local/decanter/ENABLE_KPP_OOBE /mnt/us/pw3-deamazon/ENABLE_KPP_OOBE.bak 2>/dev/null || true
+        rm -f /var/local/decanter/ENABLE_KPP_OOBE /var/local/decanter/KPP_OOBE_LAUNCHED 2>/dev/null || true
+    fi
+    lipc-set-prop com.lab126.appmgrd start "app://com.lab126.KPPMainApp?view=KPP_LIBRARY" >/dev/null 2>&1 || true
+
     log "De-Amazon policy applied cleanly"
 }
 
@@ -112,6 +119,9 @@ restore_deamazon() {
     rmdir /mnt/us/update.bin.tmp.partial 2>/dev/null || true
     if [ -f /var/local/java/prefs/book_mentions.preferences ]; then
         sed -i 's/isEnabled=false/isEnabled=true/g' /var/local/java/prefs/book_mentions.preferences 2>/dev/null || true
+    fi
+    if [ -f /mnt/us/pw3-deamazon/ENABLE_KPP_OOBE.bak ]; then
+        cp /mnt/us/pw3-deamazon/ENABLE_KPP_OOBE.bak /var/local/decanter/ENABLE_KPP_OOBE 2>/dev/null || true
     fi
     log "Restore complete (reboot to start all stock services)"
 }
