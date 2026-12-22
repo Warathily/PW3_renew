@@ -1,0 +1,16 @@
+tools/perf-phase*/stage/
+*.tar
+*.tgz
+*.jar
+*.class
+*.db
+*.json
+*.png
+*.raw
+*.zip
+*.hbc
+*.mo
+PW3_known_hosts
+tools/deamazon/strip/core/lib/
+tools/deamazon/strip/core/booklet/
+tools/deamazon/strip/core/patched/

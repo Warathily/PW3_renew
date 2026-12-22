@@ -1,0 +1,140 @@
+local ffi=require("ffi")
+local canvas=dofile("/opt/pw3-art/studio/paint.lua")
+ffi.cdef[[
+typedef unsigned long XID;
+typedef struct {int type;unsigned long serial;int send;void *display;XID window,root,subwindow,time;int x,y,x_root,y_root;unsigned int state,button;int same;} Click;
+void* XOpenDisplay(const char*);int XDefaultScreen(void*);void* XDefaultVisual(void*,int);
+XID XCreateSimpleWindow(void*,XID,int,int,unsigned,unsigned,unsigned,unsigned long,unsigned long);
+int XGetWindowAttributes(void*,XID,void*);int XMapRaised(void*,XID);int XUnmapWindow(void*,XID);int XSelectInput(void*,XID,long);
+int XDestroyWindow(void*,XID);int XFlush(void*);int XPending(void*);int XNextEvent(void*,void*);
+void* XCreateGC(void*,XID,unsigned long,void*);int XFreeGC(void*,void*);
+void* XCreateImage(void*,void*,unsigned,int,int,void*,unsigned,unsigned,int,int);
+void* XGetImage(void*,XID,int,int,unsigned,unsigned,unsigned long,int);
+int XPutImage(void*,XID,void*,void*,int,int,int,int,unsigned,unsigned);
+unsigned long XGetPixel(void*,int,int);int XDestroyImage(void*);
+void *malloc(size_t);int usleep(unsigned);
+]]
+local X=ffi.load("libX11.so")
+local d=X.XOpenDisplay(":0.0");assert(d~=nil)
+local parent=assert(tonumber(arg[1]))
+local gc=X.XCreateGC(d,parent,0,nil)
+local visual=X.XDefaultVisual(d,X.XDefaultScreen(d))
+local ev=ffi.new("long[32]")
+local button,page
+local folder="/var/local/pw3-art/"
+local names={"大肥鱼","克劳德","海风","Qwen娘","GPT娘","Gemini娘","Grok娘","GLM娘"}
+local styles={"fish","cloud","sea","qwen","gpt","gemini","grok","glm"}
+local choice={};local mode="random"
+local function read(f)
+ local file=io.open(folder..f,"r");if not file then return end
+ local v=file:read("*l");file:close();return v
+end
+local function load()
+ local v=read("selection") or "fixed sea"
+ mode=v:match("^%a+")
+ for i,s in ipairs(styles) do choice[i]=v:find(" "..s,1,true)~=nil end
+end
+local function save()
+ local out=mode
+ for i,s in ipairs(styles) do if choice[i] then out=out.." "..s end end
+ if out==mode then return false end
+ local f=assert(io.open(folder.."selection.new","w"));assert(f:write(out,"\n"));assert(f:close())
+ assert(os.rename(folder.."selection.new",folder.."selection"));return true
+end
+local function make(top,h)
+ local w=X.XCreateSimpleWindow(d,parent,0,top,1072,h,0,0,255)
+ X.XSelectInput(d,w,32768+4+8);X.XMapRaised(d,w);return w
+end
+local function put(w)
+ return function(buf,a,b)
+  local p=ffi.C.malloc(a*b);assert(p~=nil);ffi.copy(p,buf,a*b)
+  local im=X.XCreateImage(d,visual,8,2,0,p,a,b,8,a);assert(im~=nil)
+  X.XPutImage(d,w,gc,im,0,0,0,0,a,b)
+  X.XDestroyImage(im);X.XFlush(d)
+ end
+end
+local function row()
+ local text,box,path,pic,finish=canvas(1072,132)
+ box(46,0,980,2,.83)
+ box(48,42,52,53,0);box(53,47,42,43,1)
+ path({54,85,69,68,79,77,89,65,98,81,98,89,54,89},0)
+ box(60,54,9,9,0)
+ text("通用书封",130,36,420,39,32,60)
+ path({958,48,977,67,958,86},0,5)
+ finish(nil,put(button))
+end
+local function display(message)
+ local text,box,path,pic,finish=canvas(1072,1232)
+ text("‹  返回",42,32,224,36,28,56)
+ text("通用书封",440,27,260,43,36,60)
+ box(0,113,1072,2,.75)
+ for i,m in ipairs({"random","fixed"}) do
+  local x=46+(i-1)*490
+  box(x,140,488,84,0);if m~=mode then box(x+3,143,482,78,1) end
+  text(i==1 and "随机分配" or "指定一款",x+168,157,300,37,30,60,m==mode)
+ end
+ local n=0
+ for i,s in ipairs(styles) do
+  local x=46+((i-1)%4)*252
+  local y=248+math.floor((i-1)/4)*382
+  local v=choice[i];if v then n=n+1 end
+  box(x,y,222,328,v and 0 or .67)
+  pic("/mnt/us/pw3-art/sample-"..s..".png",x+5,y+5,212,318,360,540)
+  box(x+156,y+10,56,56,1);box(x+160,y+14,48,48,0)
+  if v then path({x+168,y+36,x+180,y+48,x+200,y+25},1,6) else box(x+164,y+18,40,40,1) end
+  text(names[i],x+({65,65,80,52,61,40,58,60})[i],y+332,179,31,27,43)
+ end
+ text(message or (mode=="random" and "每本书随机选一款，重新打开时保持不变。" or "所有无封面的书籍使用同一款书封。"),46,1014,990,30,26,46)
+ box(46,1070,978,2,.7)
+ text("已选 "..n.." 款",46,1120,360,36,30,55)
+ box(681,1097,343,103,n>0 and 0 or .62)
+ text("保存",813,1120,165,40,32,62,true)
+ finish(nil,put(page))
+end
+local function atroot()
+ local f=io.popen("lipc-get-prop com.lab126.appmgrd activeApp")
+ local app=f:read("*l");f:close()
+ if app~="com.lab126.booklet.settings" then os.exit(0) end
+ local im=X.XGetImage(d,parent,44,64,60,430,255,2)
+ if im==nil then return false end
+ local count=0
+ for _,pt in ipairs({{51,290},{73,300},{74,310},{57,420},{90,430},{49,550},{98,560},{48,690},{73,700}}) do
+  if X.XGetPixel(im,pt[1]-44,pt[2]-280)<110 then count=count+1 end
+ end
+ X.XDestroyImage(im);return count>=8
+end
+local function press(w,x,y)
+ if w==button and not page then load();page=make(0,1232);return end
+ if not page or w~=page then return end
+ if y<115 and x<300 then X.XDestroyWindow(d,page);page=nil;return end
+ if y>=136 and y<=230 then
+  mode=x<536 and "random" or "fixed"
+  if mode=="fixed" then local found=false;for i=1,#styles do if choice[i] and not found then found=true else choice[i]=false end end end
+ elseif y>=245 and y<1009 and x>=32 and x<1040 then
+  local i=math.floor((x-32)/252)+1+4*math.floor((y-245)/382)
+  if mode=="fixed" then choice={};choice[i]=true else choice[i]=not choice[i] end
+ elseif y>=1090 and x>=660 then
+  if save() then display("已保存，后台将更新书封。重新载入书库后可见。");return end
+  display("请至少选择一款书封。");return
+ else return end
+ display()
+end
+local tick=0
+while true do
+ while X.XPending(d)>0 do
+  X.XNextEvent(d,ev);local e=ffi.cast("Click*",ev)
+  if e.type==12 then
+   if e.window==page then display() elseif e.window==button and not page then row() end
+  elseif e.type==5 then press(e.window,e.x,e.y) end
+ end
+ if tick%14==0 and not page then
+  local ok=atroot()
+  if ok and not button then button=make(541,132)
+  elseif not ok and button then X.XDestroyWindow(d,button);button=nil end
+ end
+ if page and tick%25==0 then
+  local f=io.popen("lipc-get-prop com.lab126.appmgrd activeApp")
+  local app=f:read("*l");f:close();if app~="com.lab126.booklet.settings" then break end
+ end
+ X.XFlush(d);ffi.C.usleep(60000);tick=tick+1
+end

@@ -1,0 +1,10 @@
+from pathlib import Path
+Path("stage").mkdir(exist_ok=True)
+def load(p):return Path(p).read_text(encoding='utf8')
+def write(p,s):Path(p).write_bytes(s.encode())
+p=load('before/paint.lua').replace('return function(width,height)','return function(width,height,transient)').replace('c.cairo_restore(cr)','c.cairo_restore(cr)\n  if transient then c.cairo_surface_destroy(cache[file]);cache[file]=nil end')
+write('stage/paint.lua',p)
+s=load('before/settings.lua').replace('function put(w)','function put(w,x,y)').replace('gc,im,0,0,0,0,a,b','gc,im,0,0,x or 0,y or 0,a,b')
+s=s.replace('local function display(message)','local front,previous,lastMode,lastMessage\nlocal function full(message)').replace('canvas(1072,1232)','canvas(1072,1232,true)').replace('finish(nil,put(page))','finish(nil,function(buf,w,h) front=buf;put(page)(buf,w,h) end)')
+s=s.replace('local function atroot()',load('partial.lua').split('\n',1)[1]+'\nlocal function atroot()').replace('page=nil;return','page=nil;release();return').replace('e.window==page then display()','e.window==page then display(nil,true)')
+write('stage/settings.lua',s)
